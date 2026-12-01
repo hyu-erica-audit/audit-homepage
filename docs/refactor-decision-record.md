@@ -2,6 +2,14 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-01 - Repository Publication Cleanup
+
+Removed the requested `README.md`, `AGENTS.md`, and `CLAUDE.md`, along with the unused `.env.example` template and `.vscode/settings.json` Python workspace setting. Local reference tracing reached all 89 tracked files under `pages/`, `admin/`, `assets/`, and `_includes/`, including the navbar and footer compatibility endpoints.
+
+Updated `_config.yml` to exclude this decision record's directory, `package.json`, `scripts/`, and `test/` from the generated site. Keeping these files in the repository preserves local validation and the history of operational decisions. The credential ignore patterns still apply. Tracked-file and staged-file checks found no private credentials, and the removed environment template contained a placeholder project ID and a local JSON path.
+
+`npm run check` passed with 44 JavaScript syntax checks, site checks covering 27 HTML files, 13 CSS files, and 53 JavaScript files, and 14 passing unit tests. `git diff --check` passed. A generated-site check remains pending because Ruby and Jekyll were unavailable locally. The cleanup requires no Firebase Rules deployment or production data changes.
+
 ## 2026-07-10 - Agent And Security Policy Consolidation
 
 ### Summary

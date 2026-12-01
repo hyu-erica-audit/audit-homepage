@@ -6,8 +6,10 @@ description: "한양대학교 ERICA 총학생회칙에 따라 설립된 특별�
 lang: ko
 
 exclude:
-  - README.md
-  - AGENTS.md
+  - docs
+  - package.json
+  - scripts
+  - test
   - firebase.json
   - firestore.rules
   - storage.rules
