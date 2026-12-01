@@ -1,7 +1,0 @@
-import { renderDocumentPage } from "./document-page.js";
-
-document.addEventListener("DOMContentLoaded", () => {
-    renderDocumentPage({
-        type: "regularAudit"
-    });
-});
