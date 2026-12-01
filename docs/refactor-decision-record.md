@@ -2,6 +2,14 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-01 - Public Regular Audit Page Removal
+
+Removed `pages/audit/regular.html` and its page script `assets/js/pages/audit-regular.js`. Removed the public link from `_includes/navbar.html` and the URL from `sitemap.xml`.
+
+The retired URL will return a 404 after the site update. Administrators can continue managing existing regular audit documents through the document dashboard. This page removal changes neither Firebase permissions nor stored documents and requires only a static site release.
+
+`npm run check` passed with 43 JavaScript syntax checks, site checks covering 26 HTML files, 13 CSS files, and 52 JavaScript files, and 14 passing unit tests. `git diff --check` passed. No live references to either deleted file remained in the site source, and all 17 sitemap URLs resolved to local targets. Jekyll was unavailable for a generated-site check.
+
 ## 2026-12-01 - Repository Publication Cleanup
 
 Removed the requested `README.md`, `AGENTS.md`, and `CLAUDE.md`, along with the unused `.env.example` template and `.vscode/settings.json` Python workspace setting. Local reference tracing reached all 89 tracked files under `pages/`, `admin/`, `assets/`, and `_includes/`, including the navbar and footer compatibility endpoints.
