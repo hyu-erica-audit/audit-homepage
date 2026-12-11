@@ -42,7 +42,7 @@ function checkJekyllIncludes(file, source) {
 
   const projectPath = relative(root, file).replaceAll("\\", "/");
   const isJekyllPartial = projectPath.startsWith("_includes/");
-  const isPublicDocument = /<!doctype\s+html/i.test(source) && !projectPath.startsWith("admin/");
+  const isPublicDocument = /<!doctype\s+html/i.test(source);
 
   if (!isJekyllPartial && source.includes("{%") && !source.startsWith("---")) {
     fail(file, "file contains Liquid tags but has no YAML front matter");

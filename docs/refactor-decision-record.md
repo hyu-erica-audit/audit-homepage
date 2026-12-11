@@ -2,6 +2,19 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-11 - Admin Pages Removed; The Site Is Read-Only
+
+All content is now managed in the private `audit-app` (notices, FAQs, the schedule, the committee roster, contributors, the greeting, public documents), so the site's own admin was removed.
+
+- Deleted `admin/`, `assets/css/admin.css`, `assets/js/admin-auth.js`, `assets/js/auth-client.js`, `assets/js/pages/admin-dashboard.js`, `assets/js/pages/admin-login.js` and `assets/js/pages/admin/`. The footer's "관리자 로그인" link and the `/admin/` line in `robots.txt` are gone; `/admin/` now answers 404.
+- `assets/js/service-factory.js` exports `createReadService` (published list and single read) in place of the CRUD factory, and every `*-service.js` lost its payload builders and create/update/remove/fetch-all exports. `document-service.js` keeps only listing and download-URL resolution; uploads and deletes happen in `audit-app`. The site no longer loads the Auth SDK anywhere.
+- The contributor page fills the section marked `kind: "committee"` from the published organization members (`toCommitteeContributors` in `organization-service.js`), so the current committee is entered once, in `audit-app`'s 위원 관리. The ten contributor records it replaced were deleted from Firestore after their departments were copied to the organization members.
+- `audit-app` removes the admin email (`isAdmin()`) from the Firestore and Storage Rules in the same change: the homepage reads published records only and writes nothing.
+
+`npm run check` passed with 33 JavaScript syntax checks, site checks covering 22 HTML files, 12 CSS files and 44 JavaScript files, up-to-date preload blocks, and 14 unit tests. A one-off import check confirmed every named import in `assets/js` resolves to an export and none is unused. The build now produces 75 files.
+
+Not migrated: the rich-text editor. `audit-app` writes notices, FAQ answers and the greeting as plain paragraphs; existing formatted content still displays, and formatted notices can only have their title and flags changed.
+
 ## 2026-12-11 - GitHub Pages Turned Off
 
 `hyu-audit.kr` and `www.hyu-audit.kr` are served by Firebase Hosting site `hyu-audit`. The DNS records were switched on 2026-12-11 (apex `A 199.36.158.100`, `TXT hosting-site=hyu-audit`, `www CNAME hyu-audit.web.app`); Firebase verified ownership and issued the certificates the same evening. GitHub Pages was then turned off for this repository, and `CNAME` was deleted. `_config.yml` stays because `scripts/build-site.mjs` reads the site settings and the `exclude` list from it.

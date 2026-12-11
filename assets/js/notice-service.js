@@ -1,6 +1,5 @@
 import { getFirebaseErrorMessage as getCommonFirebaseErrorMessage } from "./firestore-utils.js";
-import { createCrudService, withTimestamps } from "./service-factory.js";
-import { serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
+import { createReadService } from "./service-factory.js";
 
 export function normalizeNotice(id, data = {}) {
     const publishedAt = data.publishedAt?.toDate?.() || data.createdAt?.toDate?.() || null;
@@ -37,38 +36,14 @@ export function sortNotices(notices) {
     });
 }
 
-function buildNoticePayload(data, isCreate) {
-    const status = data.status || "draft";
-    const payload = withTimestamps({
-        type: data.type || "일반",
-        title: data.title || "",
-        author: data.author || "중앙감사위원회",
-        date: data.date || formatDate(),
-        contentHtml: data.contentHtml || "",
-        status,
-        pinned: Boolean(data.pinned)
-    }, isCreate);
-
-    if (status === "published") {
-        payload.publishedAt = data.publishedAt || serverTimestamp();
-    }
-
-    return payload;
-}
-
-const noticeService = createCrudService({
+const noticeService = createReadService({
     collectionName: "notices",
     normalize: normalizeNotice,
-    sort: sortNotices,
-    buildPayload: buildNoticePayload
+    sort: sortNotices
 });
 
 export const fetchPublishedNotices = noticeService.fetchPublished;
-export const fetchAllNotices = noticeService.fetchAll;
 export const fetchNotice = noticeService.fetchOne;
-export const createNotice = noticeService.create;
-export const updateNotice = noticeService.update;
-export const removeNotice = noticeService.remove;
 
 export function formatDate(date = new Date()) {
     const year = date.getFullYear();

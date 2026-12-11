@@ -1,5 +1,5 @@
 import { getFirebaseErrorMessage as getCommonFirebaseErrorMessage } from "./firestore-utils.js";
-import { createCrudService, withTimestamps } from "./service-factory.js";
+import { createReadService } from "./service-factory.js";
 
 export function normalizeOrganizationMember(id, data = {}) {
     return {
@@ -65,29 +65,13 @@ export function toCommitteeContributors(members) {
         }));
 }
 
-function buildOrganizationPayload(data, isCreate) {
-    return withTimestamps({
-        name: data.name || "",
-        role: data.role || "",
-        team: data.team || "중앙감사위원회",
-        department: data.department || "",
-        order: Number(data.order || 0),
-        status: data.status || "draft"
-    }, isCreate);
-}
-
-const organizationService = createCrudService({
+const organizationService = createReadService({
     collectionName: "organizationMembers",
     normalize: normalizeOrganizationMember,
-    sort: sortOrganizationMembers,
-    buildPayload: buildOrganizationPayload
+    sort: sortOrganizationMembers
 });
 
 export const fetchPublishedOrganizationMembers = organizationService.fetchPublished;
-export const fetchAllOrganizationMembers = organizationService.fetchAll;
-export const createOrganizationMember = organizationService.create;
-export const updateOrganizationMember = organizationService.update;
-export const removeOrganizationMember = organizationService.remove;
 
 function getOrganizationTeamSortRank(member) {
     if (isChairMember(member)) return 0;

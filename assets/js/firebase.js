@@ -5,8 +5,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app-check.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
 
-// Auth and Storage live in auth-client.js and storage-client.js so that public
-// pages which only read Firestore do not download or initialize those SDKs.
+// Storage lives in storage-client.js so that pages which only read Firestore do
+// not load its SDK. The site has no sign-in: content is managed in audit-app.
 const firebaseConfig = {
   apiKey: "AIzaSyC2p_mJCAsQ2BsTSkijciVUa33nnQbVmiI",
   authDomain: "hyu-audit.firebaseapp.com",

@@ -1,24 +1,22 @@
 import { db } from "./firebase.js";
 import { PUBLIC_QUERY_LIMIT, withFirestoreReadTimeout } from "./firestore-utils.js";
 import {
-    addDoc,
     collection,
-    deleteDoc,
     doc,
     getDoc,
     getDocs,
     limit,
     query,
-    serverTimestamp,
-    updateDoc,
     where
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
 
-export function createCrudService({
+// Read access to one published collection. The site only reads: content is
+// written from audit-app, and Firestore Rules let the public read published
+// records only.
+export function createReadService({
     collectionName,
     normalize,
     sort,
-    buildPayload,
     publishedField = "status",
     publishedValue = "published"
 }) {
@@ -32,12 +30,6 @@ export function createCrudService({
         return sortItems(snapshot.docs.map(item => normalize(item.id, item.data())));
     }
 
-    async function fetchAll() {
-        const snapshot = await withFirestoreReadTimeout(getDocs(ref));
-
-        return sortItems(snapshot.docs.map(item => normalize(item.id, item.data())));
-    }
-
     async function fetchOne(id) {
         const snapshot = await withFirestoreReadTimeout(getDoc(doc(db, collectionName, String(id))));
 
@@ -46,32 +38,5 @@ export function createCrudService({
         return normalize(snapshot.id, snapshot.data());
     }
 
-    async function create(data) {
-        const created = await addDoc(ref, buildPayload(data, true));
-
-        return created.id;
-    }
-
-    async function update(id, data) {
-        await updateDoc(doc(db, collectionName, String(id)), buildPayload(data, false));
-    }
-
-    async function remove(id) {
-        await deleteDoc(doc(db, collectionName, String(id)));
-    }
-
-    return { ref, fetchPublished, fetchAll, fetchOne, create, update, remove };
-}
-
-export function withTimestamps(payload, isCreate) {
-    const result = {
-        ...payload,
-        updatedAt: serverTimestamp()
-    };
-
-    if (isCreate) {
-        result.createdAt = serverTimestamp();
-    }
-
-    return result;
+    return { ref, fetchPublished, fetchOne };
 }

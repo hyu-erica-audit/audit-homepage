@@ -5,9 +5,7 @@ import {
 } from "./firestore-utils.js";
 import {
     doc,
-    getDoc,
-    serverTimestamp,
-    setDoc
+    getDoc
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
 
 const greetingRef = doc(db, "siteContents", "greeting");
@@ -41,28 +39,6 @@ export async function fetchPublishedGreeting() {
     const greeting = normalizeGreeting(snapshot.data());
 
     return greeting.status === "published" ? greeting : null;
-}
-
-export async function fetchGreetingForAdmin() {
-    const snapshot = await withFirestoreReadTimeout(getDoc(greetingRef));
-
-    return snapshot.exists() ? normalizeGreeting(snapshot.data()) : null;
-}
-
-export async function saveGreeting(data) {
-    await setDoc(greetingRef, buildGreetingPayload(data), { merge: true });
-}
-
-function buildGreetingPayload(data) {
-    return {
-        title: data.title || "",
-        bodyHtml: data.bodyHtml || "",
-        signatureTitle: data.signatureTitle || "",
-        signatureName: data.signatureName || "",
-        status: data.status || "draft",
-        updatedAt: serverTimestamp(),
-        createdAt: data.createdAt || serverTimestamp()
-    };
 }
 
 export function getFirebaseGreetingErrorMessage(error) {

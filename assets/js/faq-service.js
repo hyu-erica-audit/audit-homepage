@@ -1,4 +1,4 @@
-import { createCrudService, withTimestamps } from "./service-factory.js";
+import { createReadService } from "./service-factory.js";
 
 export function normalizeFaq(id, data = {}) {
     return {
@@ -23,24 +23,10 @@ export function sortFaqs(faqs) {
     });
 }
 
-function buildFaqPayload(data, isCreate) {
-    return withTimestamps({
-        question: data.question || "",
-        answerHtml: data.answerHtml || "",
-        status: data.status || "draft",
-        order: Number(data.order || 0)
-    }, isCreate);
-}
-
-const faqService = createCrudService({
+const faqService = createReadService({
     collectionName: "faqs",
     normalize: normalizeFaq,
-    sort: sortFaqs,
-    buildPayload: buildFaqPayload
+    sort: sortFaqs
 });
 
 export const fetchPublishedFaqs = faqService.fetchPublished;
-export const fetchAllFaqs = faqService.fetchAll;
-export const createFaq = faqService.create;
-export const updateFaq = faqService.update;
-export const removeFaq = faqService.remove;

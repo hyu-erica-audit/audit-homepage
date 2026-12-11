@@ -1,7 +1,6 @@
 import { toDateInputValue } from "./date-utils.js";
 import { getContrastTextColor } from "./color-utils.js";
-import { createCrudService, withTimestamps } from "./service-factory.js";
-import { deleteField } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
+import { createReadService } from "./service-factory.js";
 
 export const scheduleCategories = [
     { value: "event-audit-regular", label: "정기감사", color: "#50b9b9" },
@@ -42,39 +41,13 @@ export function sortSchedules(schedules) {
     });
 }
 
-function buildSchedulePayload(data, isCreate) {
-    const payload = withTimestamps({
-        title: data.title || "",
-        startDate: data.startDate || "",
-        endDate: data.endDate || data.startDate || "",
-        category: data.category || "일정",
-        color: getScheduleColor(data.color),
-        description: data.description || "",
-        status: data.status || "draft"
-    }, isCreate);
-
-    if (!isCreate) {
-        payload.start = deleteField();
-        payload.end = deleteField();
-        payload.className = deleteField();
-        payload.backgroundColor = deleteField();
-    }
-
-    return payload;
-}
-
-const scheduleService = createCrudService({
+const scheduleService = createReadService({
     collectionName: "schedules",
     normalize: normalizeSchedule,
-    sort: sortSchedules,
-    buildPayload: buildSchedulePayload
+    sort: sortSchedules
 });
 
 export const fetchPublishedSchedules = scheduleService.fetchPublished;
-export const fetchAllSchedules = scheduleService.fetchAll;
-export const createSchedule = scheduleService.create;
-export const updateSchedule = scheduleService.update;
-export const removeSchedule = scheduleService.remove;
 
 export function toCalendarEvent(schedule) {
     const normalized = normalizeSchedule(schedule.id, schedule);

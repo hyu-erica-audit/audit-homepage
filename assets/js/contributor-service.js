@@ -1,6 +1,5 @@
 import { getFirebaseErrorMessage as getCommonFirebaseErrorMessage } from "./firestore-utils.js";
-import { createCrudService, withTimestamps } from "./service-factory.js";
-import { deleteField } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
+import { createReadService } from "./service-factory.js";
 
 export function normalizeContributorSection(id, data = {}) {
     return {
@@ -51,57 +50,21 @@ export function sortContributors(contributors) {
     });
 }
 
-function buildSectionPayload(data, isCreate) {
-    return withTimestamps({
-        title: data.title || "",
-        subtitle: data.subtitle || "",
-        order: Number(data.order || 0),
-        status: data.status || "draft"
-    }, isCreate);
-}
-
-function buildContributorPayload(data, isCreate) {
-    const payload = withTimestamps({
-        sectionId: data.sectionId || "",
-        role: data.role || "",
-        name: data.name || "",
-        dept: data.dept || "",
-        order: Number(data.order || 0),
-        status: data.status || "draft"
-    }, isCreate);
-
-    if (!isCreate) {
-        payload.department = deleteField();
-    }
-
-    return payload;
-}
-
-const sectionService = createCrudService({
+const sectionService = createReadService({
     collectionName: "contributorSections",
     normalize: normalizeContributorSection,
-    sort: sortContributorSections,
-    buildPayload: buildSectionPayload
+    sort: sortContributorSections
 });
 
-const contributorService = createCrudService({
+const contributorService = createReadService({
     collectionName: "contributors",
     normalize: normalizeContributor,
-    sort: sortContributors,
-    buildPayload: buildContributorPayload
+    sort: sortContributors
 });
 
 export const fetchPublishedContributorSections = sectionService.fetchPublished;
-export const fetchAllContributorSections = sectionService.fetchAll;
-export const createContributorSection = sectionService.create;
-export const updateContributorSection = sectionService.update;
-export const removeContributorSection = sectionService.remove;
 
 export const fetchPublishedContributors = contributorService.fetchPublished;
-export const fetchAllContributors = contributorService.fetchAll;
-export const createContributor = contributorService.create;
-export const updateContributor = contributorService.update;
-export const removeContributor = contributorService.remove;
 
 export function getFirebaseContributorErrorMessage(error) {
     return getCommonFirebaseErrorMessage(error);
