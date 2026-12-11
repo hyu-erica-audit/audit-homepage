@@ -1,51 +1,51 @@
 const auditSchedule = [
     {
-        start: "2026-06-29",
-        end: "2026-07-03",
+        start: "2027-01-04",
+        end: "2027-01-08",
         title: "초기 자료 제출",
         type: "submission"
     },
     {
-        start: "2026-07-06",
-        end: "2026-07-10",
+        start: "2027-01-11",
+        end: "2027-01-15",
         title: "1차 감사",
         type: "audit"
     },
     {
-        start: "2026-07-13",
-        end: "2026-07-17",
+        start: "2027-01-18",
+        end: "2027-01-22",
         title: "추가 자료 제출",
         type: "submission"
     },
     {
-        start: "2026-07-20",
-        end: "2026-07-21",
+        start: "2027-01-25",
+        end: "2027-01-26",
         title: "2차 감사",
         type: "audit"
     },
     {
-        start: "2026-07-22",
-        end: "2026-07-24",
+        start: "2027-01-27",
+        end: "2027-01-29",
         title: "이의제기",
         type: "submission"
     },
     {
-        start: "2026-07-27",
-        end: "2026-07-28",
+        start: "2027-02-01",
+        end: "2027-02-02",
         title: "재심의",
         type: "audit"
     },
     {
-        start: "2026-07-29",
-        end: "2026-07-29",
+        start: "2027-02-03",
+        end: "2027-02-03",
         title: "최종 보고",
         type: "final"
     }
 ];
 
 const calendarMonth = {
-    year: 2026,
-    month: 6
+    year: 2027,
+    month: 0
 };
 
 function renderAuditCalendar() {

@@ -48,7 +48,7 @@
     background: #f8f9fa;
     border: 1px solid #e9ecef;
     border-radius: 8px;
-    color: #495057;
+    color: var(--text-body);
     font-size: 0.95rem;
     line-height: 1.8;
     padding: 20px;

@@ -1,5 +1,5 @@
 .audit-org-chart {
-    color: #212529;
+    color: var(--text-dark);
     margin: 0 auto;
     max-width: 1040px;
 }
@@ -34,7 +34,7 @@
 
 .org-node-kicker,
 .org-team-index {
-    color: #2f74bd;
+    color: var(--primary-point);
     display: block;
     font-size: 0.72rem;
     font-weight: 800;
@@ -51,7 +51,7 @@
 
 .org-executive-node p,
 .org-member-node p {
-    color: #6c757d;
+    color: var(--text-subtle);
     font-size: 0.84rem;
     margin: 4px 0 0;
 }
@@ -120,7 +120,7 @@
 
 .org-member-node span {
     align-self: end;
-    color: #6c757d;
+    color: var(--text-subtle);
     font-size: 0.68rem;
     font-weight: 800;
     grid-row: 3;

@@ -8,7 +8,7 @@
 }
 
 .guide-eyebrow {
-    color: var(--primary-point);
+    color: var(--primary-point-on-dark);
     font-size: 0.9rem;
     font-weight: 800;
     letter-spacing: 0;

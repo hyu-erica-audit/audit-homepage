@@ -493,6 +493,10 @@ main {
 }
 
 
+.text-muted {
+    color: var(--text-body) !important;
+}
+
 .text-primary {
     color: var(--primary-point) !important;
 }

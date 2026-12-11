@@ -35,7 +35,7 @@
     font-size: 1.05rem;
     line-height: 1.9;
     margin-bottom: 1.5rem;
-    color: #555;
+    color: var(--text-body);
 }
 
 .greeting-body strong {

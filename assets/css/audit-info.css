@@ -7,7 +7,7 @@
 }
 
 .audit-eyebrow {
-    color: var(--primary-point);
+    color: var(--primary-point-on-dark);
     font-size: 0.9rem;
     font-weight: 800;
     letter-spacing: 0;
@@ -15,10 +15,10 @@
 }
 
 .audit-hero-title {
-    font-size: clamp(1.95rem, 3.2vw, 3rem);
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
     font-weight: 800;
     letter-spacing: 0;
-    line-height: 1.22;
+    line-height: 1.25;
 }
 
 .audit-hero-summary {
