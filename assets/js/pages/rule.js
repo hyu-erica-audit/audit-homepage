@@ -2,7 +2,6 @@ import {
     fetchPublishedDocuments,
     getFirebaseDocumentErrorMessage
 } from "../document-service.js";
-import { RULE_TEXTS } from "../data/rule-text.js";
 import { formatDisplayDate } from "../date-utils.js";
 import { escapeHtml } from "../text-utils.js";
 import {
@@ -15,9 +14,6 @@ const RULE_SLOTS = ["중앙감사 세칙", "감사 시행 별칙"];
 
 document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("rule-container");
-
-    // The text needs no network, so it is on the page before the file list loads.
-    initRuleText(document.getElementById("rule-text-container"));
 
     if (!container) return;
 
@@ -68,10 +64,6 @@ function renderRules(container, slotItems) {
                             <span class="badge bg-secondary mt-2">${escapeHtml(formatDisplayDate(item.date))}</span>
                         </p>
                         ${item.description ? `<p class="card-text text-secondary mb-5 small keep-all rule-description">${escapeHtml(item.description)}</p>` : ""}
-                        ${RULE_TEXTS[item.category] ? `
-                            <a href="#${ruleAnchor(item.category)}" class="btn btn-link w-100 mb-2 fw-bold text-decoration-none rule-read-link">
-                                <i class="bi bi-book me-2"></i> 본문 바로 읽기
-                            </a>` : ""}
                         ${renderDownloadSlot(item, renderRuleDownloadAction)}
                     </div>
                 </div>
@@ -118,99 +110,4 @@ function renderRuleDownloadAction(item) {
             <i class="bi bi-download me-2"></i> PDF 다운로드
         </a>
     `;
-}
-
-// ---- full text -------------------------------------------------------------
-// The rules as text on the page (data/rule-text.js), one at a time: a pair of
-// tabs, the revision history, a list of chapters to jump to, then the articles.
-// The address ends in #세칙 or #별칙 so a link can point at either.
-
-const RULE_ANCHORS = { "중앙감사 세칙": "세칙", "감사 시행 별칙": "별칙" };
-
-function ruleAnchor(category) {
-    return RULE_ANCHORS[category] ?? "rule-text";
-}
-
-function initRuleText(container) {
-    if (!container) return;
-
-    const categories = RULE_SLOTS.filter(category => RULE_TEXTS[category]);
-
-    if (categories.length === 0) return;
-
-    const fromHash = () => {
-        const hash = decodeURIComponent(window.location.hash.slice(1));
-
-        return categories.find(category => ruleAnchor(category) === hash) ?? null;
-    };
-    const show = (category, scroll) => {
-        renderRuleText(container, categories, category);
-        if (scroll) document.getElementById("rule-text")?.scrollIntoView({ block: "start" });
-    };
-
-    show(fromHash() ?? categories[0], fromHash() !== null);
-
-    container.addEventListener("click", event => {
-        const tab = event.target.closest("[data-rule-tab]");
-
-        if (tab) show(tab.dataset.ruleTab, false);
-    });
-    window.addEventListener("hashchange", () => {
-        const category = fromHash();
-
-        if (category) show(category, true);
-    });
-}
-
-function renderRuleText(container, categories, active) {
-    const rule = RULE_TEXTS[active];
-    const latest = rule.revisions[rule.revisions.length - 1];
-    const chapters = rule.blocks.filter(block => block.type === "chapter");
-    let chapterIndex = -1;
-
-    container.innerHTML = `
-        <div class="rule-tabs" role="tablist" aria-label="문서 선택">
-            ${categories.map(category => `
-                <button type="button" class="rule-tab${category === active ? " active" : ""}" role="tab"
-                    aria-selected="${category === active}" data-rule-tab="${escapeHtml(category)}">${escapeHtml(category)}</button>
-            `).join("")}
-        </div>
-        <article class="rule-text" id="${ruleAnchor(active)}">
-            <header class="rule-text-header">
-                <h2 class="rule-text-title">${escapeHtml(rule.title)}</h2>
-                ${latest ? `<p class="rule-text-meta">${escapeHtml(latest.date)} ${escapeHtml(latest.scope)} · ${escapeHtml(latest.by)}</p>` : ""}
-                <p class="rule-text-note">공식 원문은 위의 PDF입니다. 이 본문은 읽기 편하도록 그 내용을 그대로 옮긴 것입니다.</p>
-            </header>
-            <nav class="rule-toc" aria-label="장 목차">
-                ${chapters.map((chapter, index) => `<a href="#rule-chapter-${index}" data-rule-jump="${index}">${escapeHtml(chapter.text)}</a>`).join("")}
-            </nav>
-            <details class="rule-revisions">
-                <summary>개정 연혁 ${rule.revisions.length}건</summary>
-                <table class="table table-sm mb-0">
-                    <thead><tr><th scope="col">주체</th><th scope="col">일시</th><th scope="col">범위</th></tr></thead>
-                    <tbody>
-                        ${rule.revisions.map(row => `<tr><td>${escapeHtml(row.by)}</td><td class="text-nowrap">${escapeHtml(row.date)}</td><td>${escapeHtml(row.scope || "-")}</td></tr>`).join("")}
-                    </tbody>
-                </table>
-            </details>
-            <div class="rule-body">
-                ${rule.blocks.map(block => {
-                    if (block.type === "chapter") {
-                        chapterIndex += 1;
-                        return `<h3 class="rule-chapter" id="rule-chapter-${chapterIndex}">${escapeHtml(block.text)}</h3>`;
-                    }
-                    if (block.type === "article") return `<h4 class="rule-article">${escapeHtml(block.text)}</h4>`;
-                    return `<p class="rule-${block.type}">${escapeHtml(block.text)}</p>`;
-                }).join("")}
-            </div>
-        </article>
-    `;
-
-    // Chapter links scroll in place; the address keeps naming the document.
-    container.querySelectorAll("[data-rule-jump]").forEach(link => {
-        link.addEventListener("click", event => {
-            event.preventDefault();
-            document.getElementById(`rule-chapter-${link.dataset.ruleJump}`)?.scrollIntoView({ block: "start" });
-        });
-    });
 }
