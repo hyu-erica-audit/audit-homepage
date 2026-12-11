@@ -13,3 +13,96 @@
     min-height: 3.4em;
     white-space: pre-line;
 }
+
+/* ---- Full text of the rules, read on the page ---- */
+.rule-read-link { color: var(--primary-point); }
+
+.rule-text-container { max-width: 820px; }
+
+.rule-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    border-radius: 999px;
+    background: var(--bg-whitegray);
+}
+
+.rule-tab {
+    min-height: 48px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-subtle);
+    font-weight: 700;
+}
+
+.rule-tab.active {
+    background: #fff;
+    color: var(--text-dark);
+    box-shadow: 0 1px 4px var(--shadow-color);
+}
+
+.rule-text { scroll-margin-top: calc(var(--navbar-height) + 16px); }
+.rule-text-header { margin-bottom: 1.5rem; }
+.rule-text-title { font-size: 1.5rem; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.rule-text-meta { margin: .5rem 0 0; color: var(--text-subtle); }
+.rule-text-note { margin: .25rem 0 0; color: var(--text-subtle); font-size: .875rem; }
+
+.rule-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.rule-toc a {
+    padding: .5rem .875rem;
+    border: 1px solid #dee2e6;
+    border-radius: 999px;
+    color: var(--text-dark);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rule-toc a:hover { border-color: var(--primary-point); color: var(--primary-point); }
+
+.rule-revisions {
+    margin-bottom: 2rem;
+    padding: .75rem 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: var(--border-radius);
+    font-size: .875rem;
+}
+
+.rule-revisions summary { font-weight: 700; cursor: pointer; }
+.rule-revisions table { margin-top: .75rem; }
+
+/* Chapters, then articles; clauses, items and sub-items step inwards. */
+.rule-body { color: var(--text-dark); line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.rule-body p { margin: 0 0 .375rem; }
+
+.rule-chapter {
+    margin: 2.5rem 0 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--text-dark);
+    font-size: 1.25rem;
+    font-weight: 800;
+    scroll-margin-top: calc(var(--navbar-height) + 16px);
+}
+
+.rule-chapter:first-child { margin-top: 0; }
+.rule-article { margin: 1.5rem 0 .5rem; font-size: 1.0625rem; font-weight: 700; }
+.rule-clause { padding-left: 1.5em; text-indent: -1.5em; }
+.rule-item { padding-left: 3em; text-indent: -1.25em; }
+.rule-subitem { padding-left: 4.5em; text-indent: -1.5em; }
+
+@media (max-width: 575px) {
+    .rule-text-title { font-size: 1.25rem; }
+    .rule-item { padding-left: 2.5em; }
+    .rule-subitem { padding-left: 3.75em; }
+}
