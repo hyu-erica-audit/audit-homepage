@@ -2,6 +2,16 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-11 - GitHub Pages Turned Off
+
+`hyu-audit.kr` and `www.hyu-audit.kr` are served by Firebase Hosting site `hyu-audit`. The DNS records were switched on 2026-12-11 (apex `A 199.36.158.100`, `TXT hosting-site=hyu-audit`, `www CNAME hyu-audit.web.app`); Firebase verified ownership and issued the certificates the same evening. GitHub Pages was then turned off for this repository, and `CNAME` was deleted. `_config.yml` stays because `scripts/build-site.mjs` reads the site settings and the `exclude` list from it.
+
+Publishing is now `npm run deploy` from a clean checkout; pushing to `main` no longer publishes anything. Run `npm run build:compare` after a deploy to confirm every file on `hyu-audit.kr` equals the build.
+
+The switch itself caused an outage of roughly an hour for visitors who had the new address: the `A` records were changed before Firebase had a certificate for the apex domain, and Firebase kept seeing the old records for a while. Next time, add the `TXT` records Firebase asks for first, wait until it reports the certificate as issued, and only then change the `A` record. Right after the switch `/` alone answered with a cached "Site Not Found" page from before the domain was attached; redeploying the site cleared it.
+
+Verified on `hyu-audit.kr` after the switch: all 90 files equal the build, the notice list shows the 5 published notices, and the form download page resolves all 5 download links. The admin sign-in was not checked.
+
 ## 2026-12-11 - Move To Firebase Hosting (DNS Switch Pending)
 
 The site now builds and deploys to Firebase Hosting site `hyu-audit` (https://hyu-audit.web.app) in the shared `hyu-audit` project. GitHub Pages keeps serving `hyu-audit.kr` until the DNS records are changed, so both must stay in step until then: `CNAME` and `_config.yml` are still in use.

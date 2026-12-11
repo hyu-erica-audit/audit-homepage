@@ -1,12 +1,13 @@
-// Builds the site into _site/ for Firebase Hosting, producing what Jekyll on
-// GitHub Pages produced from the same sources: pages that start with front
-// matter are rendered with Liquid (includes from _includes/), every other
-// file is copied unchanged.
+// Builds the site into _site/ for Firebase Hosting. Pages that start with
+// front matter are rendered with Liquid (includes from _includes/); every
+// other file is copied. The sources keep the Jekyll layout they had when
+// GitHub Pages built the site (until 2026-12-11), and this build produces the
+// same output Jekyll did.
 //
 //   npm run build            build into _site/
-//   npm run build -- --compare https://hyu-audit.kr
-//                            build, then compare every built file with the
-//                            copy that address serves and list differences
+//   npm run build:compare    build, then compare every built file with the
+//                            copy https://hyu-audit.kr serves: after a
+//                            deploy they must all match
 //
 // Only the parts of Jekyll this site uses are implemented: front matter with
 // plain "key: value" lines, `site` and `page` variables, {% include %}, and
@@ -21,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "_site");
 
 // Not part of the published site. _config.yml `exclude` is added to this.
-const ALWAYS_EXCLUDED = ["node_modules", "CNAME", "firebase.json", "package-lock.json"];
+const ALWAYS_EXCLUDED = ["node_modules", "firebase.json", "package-lock.json"];
 const RENDERED = new Set([".html", ".xml", ".txt"]);
 // Written with LF line endings whatever the checkout uses (Git on Windows
 // checks text out as CRLF), so every machine publishes the same bytes.
@@ -118,8 +119,8 @@ export async function build() {
     return { files, rendered };
 }
 
-// Text files are compared ignoring CRLF/LF: a few files are committed with
-// CRLF and GitHub Pages served them that way, while this build writes LF.
+// Text files are compared ignoring CRLF/LF, so a copy served with other line
+// endings still counts as the same file.
 async function compare(base, files) {
     const different = [];
     let lineEndingsOnly = 0;
