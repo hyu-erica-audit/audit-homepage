@@ -12,3 +12,6 @@ firebase-service-account*.json
 *.p12
 *.pfx
 *-private-key.json
+node_modules/
+_site/
+.firebase/

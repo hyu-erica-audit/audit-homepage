@@ -171,6 +171,7 @@ function isIgnored(file) {
 
   return path.startsWith(".git/")
     || path.startsWith("node_modules/")
+    || path.startsWith("_site/")
     || path.startsWith("dist/")
     || path.startsWith("build/");
 }

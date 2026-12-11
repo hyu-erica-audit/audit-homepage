@@ -2,6 +2,20 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-11 - Move To Firebase Hosting (DNS Switch Pending)
+
+The site now builds and deploys to Firebase Hosting site `hyu-audit` (https://hyu-audit.web.app) in the shared `hyu-audit` project. GitHub Pages keeps serving `hyu-audit.kr` until the DNS records are changed, so both must stay in step until then: `CNAME` and `_config.yml` are still in use.
+
+- `scripts/build-site.mjs` (`npm run build`) replaces the Jekyll build that GitHub Pages ran. It renders pages that start with front matter through LiquidJS with `_includes/`, copies everything else, and writes text files with LF line endings into `_site/`. It implements only what this site uses (`site`/`page` variables, `{% include %}`, `absolute_url`); an unknown filter fails the build.
+- `npm run build:compare` rebuilds and compares every built file with what `https://hyu-audit.kr` serves. On 2026-12-11 all 90 files matched the GitHub Pages output; 12 differed only in line endings (files committed with CRLF).
+- `npm run deploy` runs `npm run check`, builds, and deploys with `firebase deploy --only hosting:home`. `firebase.json` here holds Hosting settings only. Firebase Rules are still owned and deployed by `audit-app`; never add rules to this file.
+- `firebase.json` rewrites the extensionless page addresses (`/pages/intro/greeting`) that GitHub Pages answered, and keeps the ten-minute cache lifetime. Add a rewrite when adding a page.
+- `hyu-audit.kr` and `www.hyu-audit.kr` (redirecting to the apex) are registered on the Hosting site and wait for DNS: apex `A 199.36.158.100` and `TXT hosting-site=hyu-audit` in place of the four GitHub `A` records, and `www CNAME hyu-audit.web.app`.
+
+Verified after deploying: the 90 deployed files equal the build; status codes and content types for pages, extensionless addresses, `/admin`, the 404 page, and excluded files match the live site. Firestore and Storage were not touched: counted after the deploy, the site's eight collections hold 63 documents (all published) and Storage holds 17 public files, and every last-change time predates the deploy. Pages on `hyu-audit.web.app` cannot read Firestore because App Check's reCAPTCHA key does not list that domain; data loading can only be confirmed on `hyu-audit.kr` after the DNS switch.
+
+Still to do after the DNS switch: confirm notices, documents and downloads on `hyu-audit.kr`, confirm the admin sign-in, then turn GitHub Pages off and remove `CNAME` and `_config.yml`'s Jekyll-only settings.
+
 ## 2026-12-11 - Firebase Rules Moved To audit-app
 
 Removed `firestore.rules`, `storage.rules`, `firebase.json`, and `.firebaserc` from this repository. The private `audit-app` repository now owns and deploys the Firebase Rules for the shared `hyu-audit` project, because the app adds its own collections and two repositories deploying the same rules would overwrite each other. Never deploy rules from this repository again.

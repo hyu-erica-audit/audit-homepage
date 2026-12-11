@@ -1,0 +1,94 @@
+{
+  "hosting": {
+    "target": "home",
+    "public": "_site",
+    "ignore": [
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "/pages/ask/faq",
+        "destination": "/pages/ask/faq.html"
+      },
+      {
+        "source": "/pages/ask/request",
+        "destination": "/pages/ask/request.html"
+      },
+      {
+        "source": "/pages/audit/info",
+        "destination": "/pages/audit/info.html"
+      },
+      {
+        "source": "/pages/audit/submit-guide",
+        "destination": "/pages/audit/submit-guide.html"
+      },
+      {
+        "source": "/pages/intro/contributor",
+        "destination": "/pages/intro/contributor.html"
+      },
+      {
+        "source": "/pages/intro/greeting",
+        "destination": "/pages/intro/greeting.html"
+      },
+      {
+        "source": "/pages/intro/org",
+        "destination": "/pages/intro/org.html"
+      },
+      {
+        "source": "/pages/intro/schedule",
+        "destination": "/pages/intro/schedule.html"
+      },
+      {
+        "source": "/pages/notice/general",
+        "destination": "/pages/notice/general.html"
+      },
+      {
+        "source": "/pages/notice/view",
+        "destination": "/pages/notice/view.html"
+      },
+      {
+        "source": "/pages/resources/download",
+        "destination": "/pages/resources/download.html"
+      },
+      {
+        "source": "/pages/resources/rule",
+        "destination": "/pages/resources/rule.html"
+      },
+      {
+        "source": "/pages/results/2025",
+        "destination": "/pages/results/2025.html"
+      },
+      {
+        "source": "/pages/results/2026",
+        "destination": "/pages/results/2026.html"
+      },
+      {
+        "source": "/pages/results/minutes",
+        "destination": "/pages/results/minutes.html"
+      },
+      {
+        "source": "/privacy",
+        "destination": "/privacy.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=600"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      }
+    ]
+  }
+}

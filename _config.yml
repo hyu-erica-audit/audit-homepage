@@ -10,3 +10,6 @@ exclude:
   - package.json
   - scripts
   - test
+  - package-lock.json
+  - firebase.json
+  - node_modules

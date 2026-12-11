@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "hyu-audit"
+  },
+  "targets": {
+    "hyu-audit": {
+      "hosting": {
+        "home": [
+          "hyu-audit"
+        ]
+      }
+    }
+  }
+}

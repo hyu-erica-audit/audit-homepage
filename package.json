@@ -2,11 +2,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "build:compare": "node scripts/build-site.mjs --compare https://hyu-audit.kr",
+    "deploy": "npm run check && npm run build && firebase deploy --only hosting:home --project hyu-audit",
     "check": "npm run check:js && npm run check:site && npm run check:preload && npm test",
     "check:js": "node --no-warnings --experimental-vm-modules scripts/check-js.mjs",
     "check:site": "node scripts/check-site.mjs",
     "check:preload": "node scripts/sync-preload.mjs --check",
     "preload": "node scripts/sync-preload.mjs",
     "test": "node test/all.test.mjs"
+  },
+  "devDependencies": {
+    "liquidjs": "^10.31.0"
   }
 }
