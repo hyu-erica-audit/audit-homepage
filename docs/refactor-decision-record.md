@@ -13,6 +13,8 @@ All content is now managed in the private `audit-app` (notices, FAQs, the schedu
 
 `npm run check` passed with 33 JavaScript syntax checks, site checks covering 22 HTML files, 12 CSS files and 44 JavaScript files, up-to-date preload blocks, and 14 unit tests. A one-off import check confirmed every named import in `assets/js` resolves to an export and none is unused. The build now produces 75 files.
 
+Right after this release, a browser that had loaded the site in the previous ten minutes combined its cached old `service-factory.js` with the new service modules and failed with "does not provide an export named 'createReadService'" on the notice, FAQ, schedule, organization and contributor pages until its cache expired. Pages, scripts and styles are therefore served with `Cache-Control: no-cache` from now on (`firebase.json`): the browser revalidates each one and gets a 304 when nothing changed, so modules from two releases can no longer mix. Images keep the ten-minute lifetime.
+
 Not migrated: the rich-text editor. `audit-app` writes notices, FAQ answers and the greeting as plain paragraphs; existing formatted content still displays, and formatted notices can only have their title and flags changed.
 
 ## 2026-12-11 - GitHub Pages Turned Off
