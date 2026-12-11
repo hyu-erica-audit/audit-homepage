@@ -47,6 +47,24 @@ export function isViceChairMember(member) {
     return role.includes("부위원장") || team === "부위원장";
 }
 
+// The current committee as the contributor page lists it: the chair, the vice
+// chair, then the members in organization chart order. The roster is managed
+// in one place (audit-app's 위원 관리) and shown on both pages.
+export function toCommitteeContributors(members) {
+    const rank = member => (isChairMember(member) ? 0 : isViceChairMember(member) ? 1 : 2);
+    const roleLabels = ["Chairperson", "Vice", "Member"];
+
+    return sortOrganizationMembers(members)
+        .map((member, index) => ({ member, index }))
+        .sort((a, b) => rank(a.member) - rank(b.member) || a.index - b.index)
+        .map(({ member }) => ({
+            id: member.id,
+            role: roleLabels[rank(member)],
+            name: member.name,
+            dept: member.department
+        }));
+}
+
 function buildOrganizationPayload(data, isCreate) {
     return withTimestamps({
         name: data.name || "",

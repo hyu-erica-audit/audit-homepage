@@ -9,6 +9,9 @@ export function normalizeContributorSection(id, data = {}) {
         subtitle: data.subtitle || "",
         order: Number(data.order || 0),
         status: data.status || "draft",
+        // "committee": the section lists the current committee, taken from the
+        // organization chart's members instead of from contributor records.
+        kind: data.kind || "",
         createdAt: data.createdAt || null,
         updatedAt: data.updatedAt || null
     };

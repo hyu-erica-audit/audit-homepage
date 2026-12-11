@@ -4,6 +4,7 @@ import {
     getFirebaseContributorErrorMessage,
     sortContributors
 } from "../contributor-service.js";
+import { fetchPublishedOrganizationMembers, toCommitteeContributors } from "../organization-service.js";
 import { escapeHtml } from "../text-utils.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -18,19 +19,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             fetchPublishedContributorSections(),
             fetchPublishedContributors()
         ]);
+        // Only read when a section asks for it.
+        const committee = sections.some(section => section.kind === "committee")
+            ? toCommitteeContributors(await fetchPublishedOrganizationMembers())
+            : [];
 
-        renderContributorSections(wrapper, sections, contributors);
+        renderContributorSections(wrapper, sections, contributors, committee);
     } catch (error) {
         console.error("Contributor load failed:", error);
         wrapper.innerHTML = `<div class="alert alert-warning small">기여자 정보를 불러오지 못했습니다. ${escapeHtml(getFirebaseContributorErrorMessage(error))}</div>`;
     }
 });
 
-function renderContributorSections(wrapper, sections, contributors) {
+function renderContributorSections(wrapper, sections, contributors, committee) {
     const visibleSections = sections
         .map(section => ({
             ...section,
-            members: sortContributors(contributors.filter(person => person.sectionId === section.id))
+            // The committee section shows the organization chart's members.
+            members: section.kind === "committee"
+                ? committee
+                : sortContributors(contributors.filter(person => person.sectionId === section.id))
         }))
         .filter(section => section.members.length > 0);
 
