@@ -15,19 +15,6 @@
     line-height: 1.4;
     color: var(--primary-color);
 
-
-    position: relative;
-    padding-bottom: 20px;
-}
-
-.greeting-title::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 60px;
-    height: 3px;
-    background-color: var(--primary-hover);
 }
 
 
@@ -51,11 +38,6 @@
 
 
 @media (max-width: 991px) {
-
-    .greeting-title::after {
-        left: 50%;
-        transform: translateX(-50%);
-    }
 
     .greeting-text {
         text-align: left;
