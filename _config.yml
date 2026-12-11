@@ -10,6 +10,3 @@ exclude:
   - package.json
   - scripts
   - test
-  - firebase.json
-  - firestore.rules
-  - storage.rules

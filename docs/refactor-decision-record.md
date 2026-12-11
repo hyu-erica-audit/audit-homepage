@@ -2,6 +2,12 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-11 - Firebase Rules Moved To audit-app
+
+Removed `firestore.rules`, `storage.rules`, `firebase.json`, and `.firebaserc` from this repository. The private `audit-app` repository now owns and deploys the Firebase Rules for the shared `hyu-audit` project, because the app adds its own collections and two repositories deploying the same rules would overwrite each other. Never deploy rules from this repository again.
+
+The rules that cover this site were copied unchanged; `audit-app` added a `users` collection and deployed the combined file after its rule tests passed. Published notices, schedules, and documents were confirmed readable on the live site afterwards.
+
 ## 2026-12-11 - Firebase Load-Time And CDN Integrity Refactor
 
 Measured on the live site, public pages waited about 1.5 seconds before the first Firestore request because ES modules were discovered one import level at a time, and document pages then blocked the whole list on one Storage `getDownloadURL` call per document (about 1.9 seconds each; 14 of 16 published documents have no stored `downloadUrl`).
