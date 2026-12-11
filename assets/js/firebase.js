@@ -3,9 +3,10 @@ import {
   initializeAppCheck,
   ReCaptchaEnterpriseProvider
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app-check.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-lite.js";
-import { getStorage } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js";
+
+// Auth and Storage live in auth-client.js and storage-client.js so that public
+// pages which only read Firestore do not download or initialize those SDKs.
 const firebaseConfig = {
   apiKey: "AIzaSyC2p_mJCAsQ2BsTSkijciVUa33nnQbVmiI",
   authDomain: "hyu-audit.firebaseapp.com",
@@ -16,7 +17,7 @@ const firebaseConfig = {
   measurementId: "G-3ZX2MSZ1VE"
 };
 
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const appCheckKey = "__hyuAuditFirebaseAppCheck";
 
 if (!globalThis[appCheckKey]) {
@@ -26,6 +27,4 @@ if (!globalThis[appCheckKey]) {
   });
 }
 
-export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const storage = getStorage(app);

@@ -1,4 +1,4 @@
-import { auth } from "../firebase.js";
+import { auth } from "../auth-client.js";
 import { getAdminProfile } from "../admin-auth.js";
 import {
     onAuthStateChanged,

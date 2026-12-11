@@ -1,4 +1,5 @@
-import { db, storage } from "./firebase.js";
+import { db } from "./firebase.js";
+import { storage } from "./storage-client.js";
 import { formatDateForInput, getYearFromDate } from "./date-utils.js";
 import {
     getFirebaseStoragePathFromDownloadUrl,
@@ -209,12 +210,24 @@ export async function removeDocument(documentItem) {
     await deleteDoc(documentRef);
 }
 
-export async function resolveDocumentDownloadUrl(documentItem) {
-    const tokenPath = getFirebaseStoragePathFromDownloadUrl(documentItem.downloadUrl, storageBucket);
+// Returns the download URL already stored on the document when it is a safe
+// URL for this bucket and this document's own Storage folder; otherwise "".
+// It is synchronous so that lists can render before any Storage request.
+export function getStoredDocumentDownloadUrl(documentItem) {
+    const downloadUrl = documentItem?.downloadUrl;
+    const tokenPath = getFirebaseStoragePathFromDownloadUrl(downloadUrl, storageBucket);
 
-    if (isSafeFirebaseDownloadUrl(documentItem.downloadUrl, storageBucket) && isDocumentStoragePathForId(tokenPath, documentItem.id)) {
-        return documentItem.downloadUrl;
+    if (isSafeFirebaseDownloadUrl(downloadUrl, storageBucket) && isDocumentStoragePathForId(tokenPath, documentItem.id)) {
+        return downloadUrl;
     }
+
+    return "";
+}
+
+export async function resolveDocumentDownloadUrl(documentItem) {
+    const storedDownloadUrl = getStoredDocumentDownloadUrl(documentItem);
+
+    if (storedDownloadUrl) return storedDownloadUrl;
 
     if (!isDocumentStoragePathForId(documentItem.filePath, documentItem.id)) return "";
 

@@ -1,26 +1,3 @@
-function loadComponent(selector, url, onLoad) {
-    const placeholder = document.querySelector(selector);
-
-    if (!placeholder) return;
-
-    fetch(url)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`${url} load failed`);
-            }
-
-            return response.text();
-        })
-        .then(html => {
-            placeholder.innerHTML = html;
-
-            if (typeof onLoad === "function") {
-                onLoad(placeholder);
-            }
-        })
-        .catch(error => console.error(`Error loading ${url}:`, error));
-}
-
 function activateCurrentNavLink() {
     const currentPath = window.location.pathname;
     const navLinks = document.querySelectorAll(".navbar-nav .nav-link, .navbar-nav .dropdown-item");
@@ -96,19 +73,7 @@ function closeMobileNavbarOnOutsideClick(event) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const footerPlaceholder = document.querySelector("#footer-placeholder");
-    const navbarPlaceholder = document.querySelector("#navbar-placeholder");
-
-    if (footerPlaceholder) {
-        loadComponent("#footer-placeholder", "/assets/components/footer.html");
-    }
-
-    if (navbarPlaceholder) {
-        loadComponent("#navbar-placeholder", "/assets/components/navbar.html", activateCurrentNavLink);
-    } else {
-        activateCurrentNavLink();
-    }
-
+    activateCurrentNavLink();
     createPageHeader();
 });
 

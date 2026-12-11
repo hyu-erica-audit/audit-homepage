@@ -4,7 +4,11 @@ import {
 } from "../document-service.js";
 import { formatDisplayDate } from "../date-utils.js";
 import { escapeHtml } from "../text-utils.js";
-import { resolveDocumentDownloads } from "./document-page.js";
+import {
+    hydrateDocumentDownloads,
+    prepareDocumentDownloads,
+    renderDownloadSlot
+} from "./document-page.js";
 
 const RULE_SLOTS = ["중앙감사 세칙", "감사 시행 별칙"];
 
@@ -17,20 +21,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
         const rules = await fetchPublishedDocuments({ type: "rule" });
-        const items = await resolveDocumentDownloads(rules);
+        const items = prepareDocumentDownloads(selectRuleSlotItems(rules));
 
         renderRules(container, items);
+        hydrateDocumentDownloads(container, items, renderRuleDownloadAction);
     } catch (error) {
         console.error("Rule documents load failed:", error);
         container.innerHTML = `<div class="col-12"><div class="alert alert-warning small">세칙을 불러오지 못했습니다. ${escapeHtml(getFirebaseDocumentErrorMessage(error))}</div></div>`;
     }
 });
 
-function renderRules(container, items) {
-    const slotItems = RULE_SLOTS
+function selectRuleSlotItems(items) {
+    return RULE_SLOTS
         .map(category => items.find(item => item.category === category))
         .filter(Boolean);
+}
 
+function renderRules(container, slotItems) {
     if (slotItems.length === 0) {
         container.innerHTML = `
             <div class="col-12 text-center py-5">
@@ -57,7 +64,7 @@ function renderRules(container, items) {
                             <span class="badge bg-secondary mt-2">${escapeHtml(formatDisplayDate(item.date))}</span>
                         </p>
                         ${item.description ? `<p class="card-text text-secondary mb-5 small keep-all rule-description">${escapeHtml(item.description)}</p>` : ""}
-                        ${renderRuleDownloadAction(item, card.buttonClass)}
+                        ${renderDownloadSlot(item, renderRuleDownloadAction)}
                     </div>
                 </div>
             </div>
@@ -81,8 +88,16 @@ function getRuleCardStyle(item) {
     };
 }
 
-function renderRuleDownloadAction(item, buttonClass) {
-    if (!item.isDownloadAvailable) {
+function renderRuleDownloadAction(item) {
+    if (item.downloadState === "pending") {
+        return `
+            <span class="btn btn-outline-secondary w-100 py-3 rounded-pill fw-bold disabled" aria-disabled="true" aria-busy="true">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> 준비 중
+            </span>
+        `;
+    }
+
+    if (item.downloadState !== "ready") {
         return `
             <span class="btn btn-outline-secondary w-100 py-3 rounded-pill fw-bold disabled" aria-disabled="true">
                 <i class="bi bi-exclamation-circle me-2"></i> 파일 이용 불가
@@ -91,7 +106,7 @@ function renderRuleDownloadAction(item, buttonClass) {
     }
 
     return `
-        <a href="${escapeHtml(item.downloadUrl)}" class="btn ${buttonClass} w-100 py-3 rounded-pill fw-bold" download target="_blank" rel="noopener">
+        <a href="${escapeHtml(item.downloadUrl)}" class="btn ${getRuleCardStyle(item).buttonClass} w-100 py-3 rounded-pill fw-bold" download target="_blank" rel="noopener">
             <i class="bi bi-download me-2"></i> PDF 다운로드
         </a>
     `;

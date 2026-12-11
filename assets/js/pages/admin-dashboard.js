@@ -1,5 +1,5 @@
 import { requireAdmin, logoutAdmin } from "../admin-auth.js";
-import { auth } from "../firebase.js";
+import { auth } from "../auth-client.js";
 import { initEditorToolbar } from "./admin/shared.js";
 import { initNotices } from "./admin/notices.js";
 import { initFaq } from "./admin/faq.js";

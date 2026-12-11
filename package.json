@@ -2,9 +2,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "npm run check:js && npm run check:site && npm test",
+    "check": "npm run check:js && npm run check:site && npm run check:preload && npm test",
     "check:js": "node --no-warnings --experimental-vm-modules scripts/check-js.mjs",
     "check:site": "node scripts/check-site.mjs",
+    "check:preload": "node scripts/sync-preload.mjs --check",
+    "preload": "node scripts/sync-preload.mjs",
     "test": "node test/all.test.mjs"
   }
 }

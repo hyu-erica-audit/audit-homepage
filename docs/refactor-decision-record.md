@@ -2,6 +2,20 @@
 
 This file records refactor-related decisions and must be updated after every substantive refactor.
 
+## 2026-12-11 - Firebase Load-Time And CDN Integrity Refactor
+
+Measured on the live site, public pages waited about 1.5 seconds before the first Firestore request because ES modules were discovered one import level at a time, and document pages then blocked the whole list on one Storage `getDownloadURL` call per document (about 1.9 seconds each; 14 of 16 published documents have no stored `downloadUrl`).
+
+- `assets/js/firebase.js` now initializes only the app, App Check, and Firestore. Auth moved to `assets/js/auth-client.js` and Storage to `assets/js/storage-client.js`, so pages that only read Firestore no longer load those SDKs.
+- Document, form, and rule pages render the list as soon as Firestore answers. A download button without a stored URL starts as "준비 중" and is filled in afterwards. Resolved URLs are cached in `sessionStorage` per `filePath` and re-validated against the document before use.
+- `scripts/sync-preload.mjs` generates a `modulepreload`/`preconnect` block in every page that has a module entry script. `npm run preload` rewrites the blocks and `npm run check` fails when they are stale, so run `npm run preload` after changing imports.
+- Bootstrap, Bootstrap Icons, and FullCalendar CDN tags carry `integrity` hashes taken from the jsDelivr package API. DOMPurify is loaded as an ES module import and cannot carry one.
+- Removed the unused runtime component loader from `assets/js/main.js` and the `assets/components/` compatibility endpoints; no page has used the placeholders since the 2026-07-10 refactor.
+
+No Firebase Rules, production data, or App Check settings changed. `npm run check` passed with 45 JavaScript syntax checks, site checks covering 24 HTML files, 13 CSS files, and 55 JavaScript files, up-to-date preload blocks, and 14 unit tests. The deferred download flow was exercised in a local preview with mocked Firestore and Storage responses because App Check rejects `localhost`; live verification is still required after publication. For up to ten minutes after publication (GitHub Pages cache lifetime) a returning visitor can hold a cached old `firebase.js` next to new modules and see a load error on document and admin pages until the cache expires.
+
+Still open: App Check adds a reCAPTCHA Enterprise round trip before a first-time visitor's first read; Storage Rules perform two Firestore lookups per download-URL request; the long-lived download-token and capped-query risks recorded below are unchanged.
+
 ## 2026-12-01 - Public Regular Audit Page Removal
 
 Removed `pages/audit/regular.html` and its page script `assets/js/pages/audit-regular.js`. Removed the public link from `_includes/navbar.html` and the URL from `sitemap.xml`.

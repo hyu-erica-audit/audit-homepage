@@ -1,4 +1,5 @@
-import { auth, db } from "./firebase.js";
+import { auth } from "./auth-client.js";
+import { db } from "./firebase.js";
 import { withFirestoreReadTimeout } from "./firestore-utils.js";
 import {
     onAuthStateChanged,

@@ -4,7 +4,11 @@ import {
 } from "../document-service.js";
 import { getFileIconClass } from "../file-icons.js";
 import { escapeHtml } from "../text-utils.js";
-import { resolveDocumentDownloads } from "./document-page.js";
+import {
+    hydrateDocumentDownloads,
+    prepareDocumentDownloads,
+    renderDownloadSlot
+} from "./document-page.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("report-container");
@@ -14,10 +18,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     container.innerHTML = `<div class="col-12 text-center text-muted py-5">서식을 불러오는 중입니다.</div>`;
 
     try {
-        const forms = await fetchPublishedDocuments({ type: "form" });
-        const items = await resolveDocumentDownloads(forms);
+        const items = prepareDocumentDownloads(await fetchPublishedDocuments({ type: "form" }));
 
         renderForms(container, items);
+        hydrateDocumentDownloads(container, items, renderFormDownloadAction);
     } catch (error) {
         console.error("Form documents load failed:", error);
         container.innerHTML = `<div class="col-12"><div class="alert alert-warning small">서식을 불러오지 못했습니다. ${escapeHtml(getFirebaseDocumentErrorMessage(error))}</div></div>`;
@@ -43,7 +47,7 @@ function renderForms(container, items) {
                         <i class="bi ${getFileIconClass(item)} text-primary" style="font-size: 3rem;"></i>
                     </div>
                     <h5 class="fw-bold mb-4">${escapeHtml(item.title)}</h5>
-                    ${renderFormDownloadAction(item)}
+                    ${renderDownloadSlot(item, renderFormDownloadAction)}
                 </div>
             </div>
         </div>
@@ -51,7 +55,15 @@ function renderForms(container, items) {
 }
 
 function renderFormDownloadAction(item) {
-    if (!item.isDownloadAvailable) {
+    if (item.downloadState === "pending") {
+        return `
+            <span class="btn btn-outline-secondary w-100 rounded-pill fw-bold disabled" aria-disabled="true" aria-busy="true">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> 준비 중
+            </span>
+        `;
+    }
+
+    if (item.downloadState !== "ready") {
         return `
             <span class="btn btn-outline-secondary w-100 rounded-pill fw-bold disabled" aria-disabled="true">
                 <i class="bi bi-exclamation-circle me-2"></i> 파일 이용 불가

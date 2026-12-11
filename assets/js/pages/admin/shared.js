@@ -1,4 +1,4 @@
-import { auth } from "../../firebase.js";
+import { auth } from "../../auth-client.js";
 import { escapeHtml, sanitizeHtml } from "../../html-utils.js";
 
 const message = document.getElementById("admin-notice-message");
